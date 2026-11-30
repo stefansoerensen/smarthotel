@@ -4,7 +4,7 @@ Working agreement for this repository. Read it before changing anything.
 
 ## 1. What this project is
 
-The **Smart Building** strand of chAIn: a control plane that makes the building technology of a
+The **Smart Building** strand of chAIn — **Stack 2 (SBM)** of three (ADR-0010): a control plane that makes the building technology of a
 hotel — room climate, windows, presence, light, meters, locks, and read-only views of safety
 systems — manageable like home automation, for many rooms across many properties. It aggregates
 device data and exchanges it with the Hotel OS (the sibling repository `pms-clone`) so occupancy
@@ -14,7 +14,7 @@ Two runtimes, one repository:
 
 - **Cloud control plane** (`backend/`, `frontend/`): registry, templates, digital twin, rules,
   energy data, API. Deployed to Railway like `pms-clone`.
-- **Edge gateway** (`edge/`, from SB2): one Python container per property that talks KNX, BACnet,
+- **Property gateway** (`edge/`, from SB2; not the chAIn Edge hardware of Stack 3): one Python container per property that talks KNX, BACnet,
   Modbus and MQTT, runs local rules and buffers during outages. Until real hardware is allowed
   (after hub b32/a16/b08), it runs against simulators only.
 

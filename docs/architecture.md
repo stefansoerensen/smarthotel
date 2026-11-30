@@ -1,5 +1,14 @@
 # Architecture
 
+## Place in chAIn (ADR-0010)
+
+chAIn has three stacks that meet only at defined interfaces, hardware → SBM → BMS. This repository
+is **Stack 2 (SBM)**: it controls the building. **Stack 1 (BMS)**, which includes the Hotel OS, reads
+building information but controls nothing. **Stack 3 (chAIn Edge)** is per-room hardware for existing
+buildings that only measures and delivers through a property gateway. "Edge gateway" below means our
+property gateway container, not chAIn Edge. No camera, microphone or voice-assistant kinds exist in
+the room (hub d43).
+
 ## Two runtimes
 
 ```

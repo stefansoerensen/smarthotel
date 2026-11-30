@@ -107,3 +107,5 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
 - 2026-11-13 — Edge container runs on Railway (Stefan).
 - 2026-11-13 — SB5: users, bus address import, periodic Hotel OS sync (ADR-0009), overview, last
   commands.
+- 2026-11-30 — ADR-0010: this repository is Stack 2 (SBM) of chAIn; `edge/` is called the
+  property gateway in prose to keep it apart from the chAIn Edge hardware. Docs only, no code change.
