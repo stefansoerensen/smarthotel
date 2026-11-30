@@ -9,3 +9,4 @@ Read in this order:
 5. [deployment.md](deployment.md) — Railway and GitHub settings a human performs.
 6. [superpowers/plans/](superpowers/plans/) — stage plans with checkboxes.
 7. [../adr/](../adr/) — decisions and why.
+8. [sbm-requirements-gap.md](sbm-requirements-gap.md) — SBM requirements catalogue and event catalogue against what is built.

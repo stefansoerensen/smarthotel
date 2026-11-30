@@ -109,3 +109,5 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
   commands.
 - 2026-11-30 — ADR-0010: this repository is Stack 2 (SBM) of chAIn; `edge/` is called the
   property gateway in prose to keep it apart from the chAIn Edge hardware. Docs only, no code change.
+- 2026-11-30 — Gap analysis against the SBM requirements catalogue (60 rows) and event catalogue
+  (80 events): docs/sbm-requirements-gap.md. Docs only.
