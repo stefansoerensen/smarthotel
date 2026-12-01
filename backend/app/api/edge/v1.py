@@ -127,8 +127,13 @@ async def heartbeat(
     clock: Clock = Depends(get_clock),
 ) -> HeartbeatOut:
     """Mark the gateway online and store device health."""
+    prop = await db.get(Property, gateway.property_id)
     await registry.record_heartbeat(
-        db, gateway, {h.device_code: h.ok for h in data.health}, now=clock.now()
+        db,
+        gateway,
+        {h.device_code: h.ok for h in data.health},
+        now=clock.now(),
+        property_code=prop.code if prop is not None else "",
     )
     await db.commit()
     return HeartbeatOut(status="online")

@@ -317,16 +317,77 @@ async def gateway_devices(session: AsyncSession, gateway: Gateway) -> list[Devic
 
 
 async def record_heartbeat(
-    session: AsyncSession, gateway: Gateway, health: dict[str, bool], *, now: datetime
+    session: AsyncSession,
+    gateway: Gateway,
+    health: dict[str, bool],
+    *,
+    now: datetime,
+    property_code: str,
 ) -> None:
-    """Mark the gateway seen and store the health it reports for its devices."""
+    """Mark the gateway seen and store the health it reports for its devices.
+
+    A change between ok and fault, and a gateway coming back online, is published as E-69
+    ``device.status_changed`` (HT-232).
+    """
+    if gateway.status == "offline":
+        await _status_changed(session, "gateway", gateway.code, property_code, "online", "offline")
     gateway.last_seen_at = now
     gateway.status = "online"
     for device in await gateway_devices(session, gateway):
         if device.code in health:
-            device.health = "ok" if health[device.code] else "fault"
+            new = "ok" if health[device.code] else "fault"
+            if device.health in ("ok", "fault") and device.health != new:
+                await _status_changed(
+                    session,
+                    "device",
+                    device.code,
+                    property_code,
+                    new,
+                    device.health,
+                    unit_name=device.location,
+                )
+            device.health = new
             device.last_seen_at = now
     await session.flush()
+
+
+async def _status_changed(
+    session: AsyncSession,
+    topic: str,
+    code: str,
+    property_code: str,
+    status: str,
+    previous: str | None,
+    *,
+    unit_name: str | None = None,
+) -> None:
+    payload: dict[str, object] = {"catalogue_id": "E-69", "status": status, "previous": previous}
+    if topic == "device":
+        payload["unit_name"] = unit_name
+    await events.emit(
+        session,
+        topic=topic,
+        event_type="status_changed",
+        entity_code=f"{property_code}/{code}",
+        property_code=property_code,
+        payload=payload,
+    )
+
+
+async def mark_offline_gateways(session: AsyncSession, prop: Property, *, now: datetime) -> int:
+    """Gateways silent for longer than the limit become offline, once, with an E-69 event."""
+    count = 0
+    for gateway in await list_gateways(session, prop):
+        if (
+            gateway.status == "online"
+            and gateway.last_seen_at is not None
+            and now - gateway.last_seen_at > GATEWAY_OFFLINE_AFTER
+        ):
+            gateway.status = "offline"
+            await _status_changed(session, "gateway", gateway.code, prop.code, "offline", "online")
+            count += 1
+    await session.flush()
+    return count
 
 
 async def gateways_of_devices(

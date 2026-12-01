@@ -1,0 +1,42 @@
+{
+  "property_code": "HAM",
+  "next_cursor": "1794470400000000-3f2c9a1e5b7d4c6e8f0a1b2c3d4e5f60",
+  "items": [
+    {
+      "id": "3f2c9a1e-5b7d-4c6e-8f0a-1b2c3d4e5f60",
+      "type": "room.status_changed",
+      "catalogue_id": "E-15",
+      "occurred_at": "2026-11-12T08:00:00+00:00",
+      "entity_code": "HAM/101",
+      "unit_name": "101",
+      "payload": {"catalogue_id": "E-15", "unit_name": "101", "proposal": "occupied_unexpected", "reason": "Präsenz in einem laut Hotel OS freien Zimmer", "sensed": "present", "occupancy": "vacant"}
+    },
+    {
+      "id": "7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "type": "cleaning.task_created",
+      "catalogue_id": "E-16",
+      "occurred_at": "2026-11-13T10:12:00+00:00",
+      "entity_code": "HAM/102",
+      "unit_name": "102",
+      "payload": {"catalogue_id": "E-16", "unit_name": "102", "reason": "departure", "used": false, "reservation_code": "R-2041"}
+    },
+    {
+      "id": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e",
+      "type": "ticket.created",
+      "catalogue_id": "E-19",
+      "occurred_at": "2026-11-13T11:40:00+00:00",
+      "entity_code": "HAM/103/leak",
+      "unit_name": "103",
+      "payload": {"catalogue_id": "E-19", "unit_name": "103", "kind": "leak", "severity": "Blocker", "message": "Zimmer 103: Leckage gemeldet, Wasser abgesperrt", "value": 1.0}
+    },
+    {
+      "id": "5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f",
+      "type": "device.status_changed",
+      "catalogue_id": "E-69",
+      "occurred_at": "2026-11-13T12:05:00+00:00",
+      "entity_code": "HAM/GW-01",
+      "unit_name": null,
+      "payload": {"catalogue_id": "E-69", "status": "offline", "previous": "online"}
+    }
+  ]
+}

@@ -70,6 +70,7 @@
 | PATCH | `/properties/{code}` | admin |
 | GET | `/device-catalogue` | signed in |
 | GET | `/properties/{code}/brick` | signed in (scoped); Turtle |
+| GET | `/integrations/hotel-os/v2/events?property_code=&after=&limit=` | `X-Api-Key` (inbox key); catalogue events, cursor (ADR-0012) |
 | GET | `/properties/{code}/gateways` | signed in (scoped) |
 | POST | `/properties/{code}/gateways` | signed in (scoped) |
 | GET | `/properties/{code}/devices` | signed in (scoped); filters `kind`, `gateway_code`, `location`, `include_retired` |

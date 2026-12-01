@@ -13,6 +13,7 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.models.estate.property import Property
 from app.models.integration.hotel_os_link import HotelOsLink
+from app.services.devices import registry
 from app.services.edge import commands
 from app.services.integration import occupancy
 from app.services.integration.hotel_os import HotelOs, HttpHotelOs, configured_client
@@ -74,6 +75,7 @@ async def observe_all(session: AsyncSession, *, now: datetime) -> int:
     result = await session.execute(select(Property).order_by(Property.code))
     count = 0
     for prop in result.scalars().all():
+        await registry.mark_offline_gateways(session, prop, now=now)
         to_command = await observe.observe_property(session, prop, now=now)
         await commands.queue_points(session, prop, to_command, now=now)
         count += 1

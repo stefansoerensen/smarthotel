@@ -152,3 +152,7 @@ The Hotel OS live P&L reads one night per call from `/api/integrations/hotel-os/
   `ticket.created` (E-19) and close it with `ticket.resolved` (E-20); a leak sets every shut-off
   valve of the room to 0 (a command when it sits behind a gateway). The Hotel OS decides; the
   platform only proposes.
+- **Signals to the Hotel OS (ADR-0012).** A departure emits `cleaning.task_created` (E-16) with
+  whether the room was used; device health ok ↔ fault and gateways going offline (job round) or
+  back online emit `device.status_changed` (E-69). The Hotel OS pulls all catalogue events from
+  `/api/integrations/hotel-os/v2/events` with a cursor.

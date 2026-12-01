@@ -389,6 +389,8 @@ async def apply_mode(
     Returns (mode changed, set point written, whether that point sits behind a gateway). The set
     point is written only on a change, so a guest's own adjustment stays until the next change.
     """
+    if room.occupancy == "occupied" and occupancy != "occupied":
+        await _cleaning_signal(session, prop, room)
     await _track_occupancy(session, room, occupancy, reservation_code, now)
     room.occupancy = occupancy
     room.reservation_code = reservation_code
@@ -414,6 +416,37 @@ async def apply_mode(
         session, room, "setpoint", setpoint, now=now, source="hotel_os"
     )
     return True, point, behind_gateway
+
+
+async def _cleaning_signal(session: AsyncSession, prop: Property, room: Room) -> None:
+    """On departure, tell the Hotel OS whether the room was used (E-16, HT-240).
+
+    The Hotel OS creates the housekeeping task; the platform only adds what the sensors saw.
+    """
+    result = await session.execute(
+        select(OccupancyPeriod).where(
+            OccupancyPeriod.room_id == room.id, OccupancyPeriod.ended_at.is_(None)
+        )
+    )
+    period = result.scalars().first()
+    started = period.started_at if period is not None else room.mode_since
+    used = room.presence_seen_at is not None and (
+        started is None or room.presence_seen_at >= started
+    )
+    await events.emit(
+        session,
+        topic="cleaning",
+        event_type="task_created",
+        entity_code=_entity(prop, room.code),
+        property_code=prop.code,
+        payload={
+            "catalogue_id": "E-16",
+            "unit_name": room.code,
+            "reason": "departure",
+            "used": used,
+            "reservation_code": room.reservation_code,
+        },
+    )
 
 
 async def _track_occupancy(

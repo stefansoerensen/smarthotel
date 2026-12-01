@@ -3,6 +3,7 @@
 import hmac
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
@@ -21,6 +22,7 @@ from app.services.integration import faults as faults_service
 from app.services.integration import occupancy
 from app.services.integration import overview as overview_service
 from app.services.integration.hotel_os import HotelOs, configured_client
+from app.services.platform import events as events_service
 
 router = APIRouter(tags=["hotel-os"])
 
@@ -327,3 +329,80 @@ async def property_overview(
 ) -> OverviewOut:
     """Rooms by occupancy and mode, comfort, faults, gateways, energy yesterday, open commands."""
     return OverviewOut(**await overview_service.overview(db, prop, now=clock.now()))
+
+
+# ---------- contract v2: catalogue events (SB6, hub b62) ----------
+
+V2_TYPES: dict[tuple[str, str], str] = {
+    ("room", "status_changed"): "room.status_changed",
+    ("cleaning", "task_created"): "cleaning.task_created",
+    ("ticket", "created"): "ticket.created",
+    ("ticket", "resolved"): "ticket.resolved",
+    ("device", "status_changed"): "device.status_changed",
+    ("gateway", "status_changed"): "device.status_changed",
+    ("dataquality", "rule_violated"): "dataquality.rule_violated",
+}
+
+
+class CatalogueEventOut(BaseModel):
+    """One event in the name of the shared event catalogue."""
+
+    id: str
+    type: str
+    catalogue_id: str | None
+    occurred_at: datetime
+    entity_code: str
+    unit_name: str | None
+    payload: dict[str, Any]
+
+
+class CatalogueEventsOut(BaseModel):
+    """A page of catalogue events after a cursor."""
+
+    property_code: str
+    next_cursor: str | None
+    items: list[CatalogueEventOut]
+
+
+@router.get("/integrations/hotel-os/v2/events", response_model=CatalogueEventsOut)
+async def catalogue_events(
+    property_code: str,
+    after: str | None = None,
+    limit: int = Query(default=100, ge=1, le=500),
+    x_api_key: str = Header(""),
+    db: AsyncSession = Depends(get_db),
+) -> CatalogueEventsOut:
+    """Signals for the Hotel OS by Hotel OS property code, oldest first, with the inbox key.
+
+    The Hotel OS keeps ``next_cursor`` and passes it as ``after`` on the next call.
+    """
+    if not _matches(x_api_key, settings.hotel_os_inbox_key):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid key")
+    result = await db.execute(
+        select(HotelOsLink).where(HotelOsLink.hotel_os_property_code == property_code)
+    )
+    links = list(result.scalars())
+    if not links:
+        raise NotFoundError("hotel_os_link", property_code)
+    codes = []
+    for link in links:
+        prop = await db.get(Property, link.property_id)
+        if prop is not None:
+            codes.append(prop.code)
+    found = await events_service.list_after(
+        db, property_codes=codes, kinds=set(V2_TYPES), after=after, limit=limit
+    )
+    items = [
+        CatalogueEventOut(
+            id=str(e.id),
+            type=V2_TYPES[(e.topic, e.event_type)],
+            catalogue_id=e.payload.get("catalogue_id"),
+            occurred_at=e.occurred_at,
+            entity_code=e.entity_code,
+            unit_name=e.payload.get("unit_name"),
+            payload=e.payload,
+        )
+        for e in found
+    ]
+    next_cursor = events_service.cursor_of(found[-1]) if found else after
+    return CatalogueEventsOut(property_code=property_code, next_cursor=next_cursor, items=items)

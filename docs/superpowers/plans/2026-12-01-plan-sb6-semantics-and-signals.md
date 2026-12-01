@@ -26,7 +26,7 @@ HT-240, HT-246, IT-201, IT-203 (docs/sbm-requirements-gap.md). Still simulators 
   gateway and from the simulator are observed the same way.
 
 ### Task 3: Signals to the Hotel OS (contract v2)
-- [ ] Tests: a departure produces a cleaning signal with whether the room was used (E-16
+- [x] Tests: a departure produces a cleaning signal with whether the room was used (E-16
   `cleaning.task_created`); a device whose health changes and a gateway that goes offline produce
   E-69 `device.status_changed`; `GET /api/integrations/hotel-os/v2/events` returns these events in
   order with a cursor, only for the property asked, only with the inbox key.
