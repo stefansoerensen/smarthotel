@@ -125,8 +125,8 @@ Variables on the Smart Building `app` service:
 
 | Variable | Value |
 |---|---|
-| `HOTEL_OS_URL` | Public URL of the pms-clone app |
-| `HOTEL_OS_USERNAME`, `HOTEL_OS_PASSWORD` | A user in pms-clone that may read properties and reservations |
+| `HOTEL_OS_URL` | Public URL of the pms-clone API, ending in `/api` |
+| `HOTEL_OS_USERNAME`, `HOTEL_OS_PASSWORD` | A **service user** in pms-clone (Settings → Users, role "Service (read only)", pms-clone ADR-0024); never the administrator |
 | `HOTEL_OS_WEBHOOK_TOKEN` | A fresh random string (`openssl rand -hex 24`); pms-clone puts it into the webhook URL |
 | `HOTEL_OS_INBOX_KEY` | Another fresh random string; pms-clone sends it as `X-Api-Key` |
 | `HOTEL_OS_SYNC_MINUTES` | Optional, default 10: the app syncs every linked property this often by itself (ADR-0009) |
