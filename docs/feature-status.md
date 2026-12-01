@@ -1,6 +1,6 @@
 # Feature status
 
-**As of 2026-12-01: SB0–SB6 are built, green in CI and deployed on Railway (f032810); the edge
+**As of 2026-12-01: SB0–SB7 and SB8 task 1 are built, green in CI and deployed on Railway (f032810); the edge
 container runs on Railway. Open: the pms-clone side of the coupling (hub b57), the HOTEL_OS_*
 variables (b58), real bus protocols (after b32/a16/b08).**
 
@@ -14,7 +14,7 @@ variables (b58), real bus protocols (after b32/a16/b08).**
 | SB3 — Coupling with the Hotel OS | 5 / 5 | Green in CI, deployed; webhook and inbox endpoint answer 401 without secret. Not linked to pms-clone yet (b57, b58). |
 | SB4 — Energy | 5 / 5 | Green in CI (05cd509), deployed; energy endpoints answer on Railway. |
 | SB5 — Operations | 4 / 5 | Green in CI (e28ce84), deployed; on Railway only health, 401 without login and the bundle checked. |
-| SB8 — chAIn Edge rooms | 1 / 3 | Task 1 built; CI pending. Data path waits for the hardware prototype (b65). |
+| SB8 — chAIn Edge rooms | 1 / 3 | Task 1 green in CI (46651013409), deployed; not seen signed in. Data path waits for the hardware prototype (b65). |
 | SB7 — Access | 2 / 3 | Green in CI (4af7cf6), deployed. Door events wait for the lock vendor (b34). |
 | SB6 — Semantics and signals | 6 / 6 | Green in CI (f032810), deployed; new endpoints answer 401 without login/key on Railway. Signed-in pages not checked by the agent. |
 
@@ -63,8 +63,8 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
 | Commissioning: point-to-point test per data point, failure → E-67, summary per room | Twin | Done | SB6·4 | HT-246. |
 | Frontend: Brick download, alarms and proposal on tiles, leak simulation, tab Inbetriebnahme | Frontend | Done | SB6·5 | CI green (f032810), deployed; not seen signed in. |
 | Room keys: lock API for the Hotel OS, simulated lock system, tab Zutritt | Access + Frontend | Done | SB7·1 | ADR-0013, hub d45. pms-clone's door-system connector points here. |
-| Room type preset `chain_edge` (measured only), protocol `chain_edge` | Twin + Frontend | In progress | SB8·1 | hub b63, ADR-0010. |
-| Monthly energy report E-40 in the v2 feed | Integration | In progress | SB6 follow-up | First job round of a month, once per property (hub b62). |
+| Room type preset `chain_edge` (measured only), protocol `chain_edge` | Twin + Frontend | Done | SB8·1 | hub b63, ADR-0010. |
+| Monthly energy report E-40 in the v2 feed | Integration | Done | SB6 follow-up | First job round of a month, once per property (hub b62). |
 | Frontend: Mandant anlegen (admin) | Frontend | Done | SB0·6 | CI run 43259030276 green; 6d9d6fa deployed, form shown to the admin there. Not yet submitted. |
 | CI workflow, Dockerfile | Delivery | Done | SB0·7 | Image built and smoke-tested in CI. |
 | Railway deployment | Delivery | Verified | SB0·7 | Commit 39ab656 deployed; `/api/health` reports the database. |
