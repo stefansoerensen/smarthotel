@@ -17,4 +17,6 @@ the lock system (hub d45, b69, ADR-0013).
 - [ ] Door opened, emergency opening and lock faults as catalogue events (after b34).
 
 ### Task 3: Verification
-- [ ] Green CI; on Railway the lock API answers 401 without key (read only).
+- [x] Green CI (4af7cf6, run 46649912017); on Railway `/api/properties/{code}/access-keys` answers
+  401 without login, so the release with migration 0008 is serving. Lock API with key not called
+  by the agent.
