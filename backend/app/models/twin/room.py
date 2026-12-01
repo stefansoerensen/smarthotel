@@ -68,3 +68,8 @@ class RoomPoint(TimestampMixin, Base):
     # A value written for a point behind a gateway, until the gateway reports it (ADR-0006).
     desired: Mapped[float | None] = mapped_column(Float, nullable=True)
     desired_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Point-to-point test at commissioning (SB6, HT-246): passed or failed, by whom, when.
+    commissioning: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    commissioning_note: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    commissioned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    commissioned_by: Mapped[str | None] = mapped_column(String(100), nullable=True)

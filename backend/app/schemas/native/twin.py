@@ -1,6 +1,7 @@
 """Room types, rooms, rollout and simulator schemas."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -86,6 +87,10 @@ class RoomPointOut(BaseModel):
     source: str | None
     desired: float | None
     desired_at: datetime | None
+    commissioning: str | None = None
+    commissioning_note: str | None = None
+    commissioned_at: datetime | None = None
+    commissioned_by: str | None = None
 
 
 class RoomOut(BaseModel):
@@ -133,3 +138,30 @@ class SimulatorRoomIn(BaseModel):
     window: bool | None = None
     presence: bool | None = None
     values: dict[str, float] | None = None
+
+
+class CommissioningIn(BaseModel):
+    """The result of a point-to-point test."""
+
+    result: Literal["passed", "failed"]
+    note: str | None = Field(default=None, max_length=300)
+
+
+class CommissioningRoomOut(BaseModel):
+    """Tested points of one room."""
+
+    room_code: str
+    total: int
+    passed: int
+    failed: int
+    open: int
+
+
+class CommissioningOut(BaseModel):
+    """Commissioning progress of a property."""
+
+    total: int
+    passed: int
+    failed: int
+    open: int
+    rooms: list[CommissioningRoomOut]

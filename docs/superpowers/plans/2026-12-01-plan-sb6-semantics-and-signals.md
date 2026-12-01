@@ -32,7 +32,7 @@ HT-240, HT-246, IT-201, IT-203 (docs/sbm-requirements-gap.md). Still simulators 
   order with a cursor, only for the property asked, only with the inbox key.
 
 ### Task 4: Commissioning (HT-246)
-- [ ] Tests: each point of a room can be marked passed or failed with a note; a failure produces
+- [x] Tests: each point of a room can be marked passed or failed with a note; a failure produces
   E-67 `dataquality.rule_violated`; the property summary counts tested, passed and failed points.
 
 ### Task 5: Frontend

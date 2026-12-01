@@ -3,13 +3,17 @@
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_clock, get_db, get_scoped_property
+from app.api.deps import get_clock, get_current_user, get_db, get_scoped_property
 from app.core.clock import Clock
 from app.models.estate.property import Property
+from app.models.platform.user import User
 from app.models.twin.room import Room
 from app.models.twin.room_type import RoomType
 from app.schemas.native.common import Page
 from app.schemas.native.twin import (
+    CommissioningIn,
+    CommissioningOut,
+    CommissioningRoomOut,
     PointIn,
     PointValueIn,
     RolloutIn,
@@ -84,6 +88,10 @@ async def _rooms_out(db: AsyncSession, prop: Property, items: list[Room]) -> lis
                     source=p.source,
                     desired=p.desired,
                     desired_at=p.desired_at,
+                    commissioning=p.commissioning,
+                    commissioning_note=p.commissioning_note,
+                    commissioned_at=p.commissioned_at,
+                    commissioned_by=p.commissioned_by,
                 )
                 for p in grouped[r.id]
             ],
@@ -232,6 +240,53 @@ async def write_point(
     out = (await _rooms_out(db, prop, [room]))[0]
     await db.commit()
     return out
+
+
+# ---------- commissioning (HT-246) ----------
+
+
+@router.put(
+    "/properties/{property_code}/rooms/{room_code}/points/{key}/commissioning",
+    response_model=RoomOut,
+)
+async def commission_point(
+    room_code: str,
+    key: str,
+    data: CommissioningIn,
+    prop: Property = Depends(get_scoped_property),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    clock: Clock = Depends(get_clock),
+) -> RoomOut:
+    """Record the point-to-point test of a data point; a failure becomes E-67."""
+    room = await rooms.get_room(db, prop, room_code)
+    await rooms.commission_point(
+        db, prop, room, key, result=data.result, note=data.note, by=user.username, now=clock.now()
+    )
+    out = (await _rooms_out(db, prop, [room]))[0]
+    await db.commit()
+    return out
+
+
+@router.get("/properties/{property_code}/commissioning", response_model=CommissioningOut)
+async def commissioning_summary(
+    prop: Property = Depends(get_scoped_property),
+    db: AsyncSession = Depends(get_db),
+) -> CommissioningOut:
+    """How many data points are tested, passed and failed, per room."""
+    total, per_room = await rooms.commissioning_summary(db, prop)
+    return CommissioningOut(
+        total=total.total,
+        passed=total.passed,
+        failed=total.failed,
+        open=total.open,
+        rooms=[
+            CommissioningRoomOut(
+                room_code=code, total=c.total, passed=c.passed, failed=c.failed, open=c.open
+            )
+            for code, c in per_room
+        ],
+    )
 
 
 # ---------- Brick model (ADR-0011) ----------

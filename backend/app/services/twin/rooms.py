@@ -531,3 +531,88 @@ async def occupancy_history(
             (period.started_at, period.ended_at, period.reservation_code)
         )
     return history
+
+
+# ---------- commissioning (SB6, HT-246) ----------
+
+COMMISSIONING_RESULTS = ("passed", "failed")
+
+
+async def commission_point(
+    session: AsyncSession,
+    prop: Property,
+    room: Room,
+    key: str,
+    *,
+    result: str,
+    note: str | None,
+    by: str,
+    now: datetime,
+) -> RoomPoint:
+    """Record the point-to-point test of one point; a failure is published as E-67."""
+    if result not in COMMISSIONING_RESULTS:
+        raise DomainError("twin.commissioning_result", "Result must be 'passed' or 'failed'")
+    point = await _point(session, room, key)
+    point.commissioning = result
+    point.commissioning_note = note.strip() if note and note.strip() else None
+    point.commissioned_at = now
+    point.commissioned_by = by
+    if result == "failed":
+        await events.emit(
+            session,
+            topic="dataquality",
+            event_type="rule_violated",
+            entity_code=f"{prop.code}/{room.code}/{key}",
+            property_code=prop.code,
+            payload={
+                "catalogue_id": "E-67",
+                "unit_name": room.code,
+                "rule": "commissioning.point_to_point",
+                "point": key,
+                "kind": point.kind,
+                "note": point.commissioning_note,
+            },
+        )
+    await session.flush()
+    return point
+
+
+@dataclass(frozen=True)
+class CommissioningCount:
+    """Tested points of one room or of the property."""
+
+    total: int
+    passed: int
+    failed: int
+
+    @property
+    def open(self) -> int:
+        """Points not tested yet."""
+        return self.total - self.passed - self.failed
+
+
+async def commissioning_summary(
+    session: AsyncSession, prop: Property
+) -> tuple[CommissioningCount, list[tuple[str, CommissioningCount]]]:
+    """Counts for the property and per room, rooms in code order."""
+    room_list = await list_rooms(session, prop)
+    grouped = await points_of(session, [r.id for r in room_list])
+    per_room: list[tuple[str, CommissioningCount]] = []
+    for room in room_list:
+        points = grouped[room.id]
+        per_room.append(
+            (
+                room.code,
+                CommissioningCount(
+                    total=len(points),
+                    passed=sum(1 for p in points if p.commissioning == "passed"),
+                    failed=sum(1 for p in points if p.commissioning == "failed"),
+                ),
+            )
+        )
+    total = CommissioningCount(
+        total=sum(c.total for _, c in per_room),
+        passed=sum(c.passed for _, c in per_room),
+        failed=sum(c.failed for _, c in per_room),
+    )
+    return total, per_room

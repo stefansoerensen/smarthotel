@@ -32,6 +32,7 @@
 | `services/twin/brick.py` | Brick 1.4 model of a property, chAIn extension (ADR-0011) |
 | `api/native/twin.py` | Room types, rooms, rollout, simulator endpoints |
 | `alembic/versions/0002_sb1_twin.py` | SB1 tables |
+| `alembic/versions/0007_sb6_commissioning.py` | SB6: `room_points.commissioning`, `commissioning_note`, `commissioned_at`, `commissioned_by` |
 | `alembic/versions/0006_sb6_observations.py` | SB6: `rooms.sensed`, `sensed_since`, `presence_seen_at`, `status_proposal`, `alarms` |
 | `alembic/versions/0003_sb2_edge.py` | `commands`; gateway token hash; device health; desired values |
 | `models/edge/command.py`, `services/edge/commands.py` | Commands: create, hand out, acknowledge |
@@ -70,6 +71,8 @@
 | PATCH | `/properties/{code}` | admin |
 | GET | `/device-catalogue` | signed in |
 | GET | `/properties/{code}/brick` | signed in (scoped); Turtle |
+| PUT | `/properties/{code}/rooms/{room}/points/{key}/commissioning` | signed in (scoped); passed/failed, failure → E-67 |
+| GET | `/properties/{code}/commissioning` | signed in (scoped); counts per room |
 | GET | `/integrations/hotel-os/v2/events?property_code=&after=&limit=` | `X-Api-Key` (inbox key); catalogue events, cursor (ADR-0012) |
 | GET | `/properties/{code}/gateways` | signed in (scoped) |
 | POST | `/properties/{code}/gateways` | signed in (scoped) |

@@ -14,9 +14,9 @@ variables (b58), real bus protocols (after b32/a16/b08).**
 | SB3 — Coupling with the Hotel OS | 5 / 5 | Green in CI, deployed; webhook and inbox endpoint answer 401 without secret. Not linked to pms-clone yet (b57, b58). |
 | SB4 — Energy | 5 / 5 | Green in CI (05cd509), deployed; energy endpoints answer on Railway. |
 | SB5 — Operations | 4 / 5 | Green in CI (e28ce84), deployed; on Railway only health, 401 without login and the bundle checked. |
-| SB6 — Semantics and signals | 3 / 6 | In progress. Tasks 1–2 green in CI (6b89013); task 3 pushed, CI pending. |
+| SB6 — Semantics and signals | 4 / 6 | In progress. Tasks 1–3 green in CI (527b3fe); task 4 pushed, CI pending. |
 
-Counts: 54 endpoints · 14 tables · 109 backend tests (+2 migration) · 20 edge tests · 57 frontend tests.
+Counts: 56 endpoints · 14 tables · 112 backend tests (+2 migration) · 20 edge tests · 57 frontend tests.
 
 ## 2. Features
 
@@ -57,7 +57,8 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
 | Overview per property, last commands | Integration + Frontend | Done | SB5·4 | CI green (e28ce84), deployed. |
 | Brick 1.4 model of the twin, kinds leak sensor and shut-off valve | Twin + Frontend | Done | SB6·1 | ADR-0011. CI green (43b4e61). Checked against Brick 1.4 classes and SHACL shapes in tests. |
 | Room observations: presence, status proposal, humidity/CO₂/leak alarms, leak shuts the valve | Twin | Done | SB6·2 | Events E-15, E-19/E-20 in the outbox; observed on gateway readings, simulator and every job round. |
-| Signals for the Hotel OS: cleaning on departure (E-16), device/gateway status (E-69), v2 event feed | Integration | In progress | SB6·3 | ADR-0012, contracts/hotel-os-v2. pms-clone does not read it yet (b57). |
+| Signals for the Hotel OS: cleaning on departure (E-16), device/gateway status (E-69), v2 event feed | Integration | Done | SB6·3 | ADR-0012, contracts/hotel-os-v2. pms-clone does not read it yet (b57). |
+| Commissioning: point-to-point test per data point, failure → E-67, summary per room | Twin | In progress | SB6·4 | HT-246. |
 | Frontend: Mandant anlegen (admin) | Frontend | Done | SB0·6 | CI run 43259030276 green; 6d9d6fa deployed, form shown to the admin there. Not yet submitted. |
 | CI workflow, Dockerfile | Delivery | Done | SB0·7 | Image built and smoke-tested in CI. |
 | Railway deployment | Delivery | Verified | SB0·7 | Commit 39ab656 deployed; `/api/health` reports the database. |
