@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as devices from "../services/devices";
 import * as estate from "../services/estate";
 import * as hotelOs from "../services/hotelOs";
+import * as twin from "../services/twin";
 import { useAuthStore } from "../hooks/useAuthStore";
 import type { Device } from "../types";
 import PropertyPage from "./PropertyPage";
@@ -173,5 +174,12 @@ describe("PropertyPage", () => {
     renderPage();
     const row = await screen.findByRole("row", { name: /Heizventil 101/ });
     expect(within(row).getByText("Störung")).toBeInTheDocument();
+  });
+
+  it("downloads the Brick model of the property", async () => {
+    const download = vi.spyOn(twin, "downloadBrick").mockResolvedValue();
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Brick-Modell" }));
+    expect(download).toHaveBeenCalledWith("HAM1");
   });
 });

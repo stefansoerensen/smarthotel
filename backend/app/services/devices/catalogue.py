@@ -21,6 +21,8 @@ DEVICE_KINDS: dict[str, str] = {
     "blind": "Jalousie",
     "meter": "Zähler",
     "lock": "Türschloss",
+    "leak_sensor": "Leckagesensor",
+    "shutoff_valve": "Absperrventil",
     "fire_alarm": "Brandmeldeanlage",
     "smoke_detector": "Rauchmelder",
     "smoke_extraction": "Rauch- und Wärmeabzug",
@@ -66,6 +68,7 @@ SENSOR_KINDS: frozenset[str] = frozenset(
         "humidity_sensor",
         "co2_sensor",
         "meter",
+        "leak_sensor",
     }
 )
 

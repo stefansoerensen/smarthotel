@@ -55,3 +55,15 @@ export async function simulateRoom(propertyCode: string, roomCode: string, input
   const url = `${base(propertyCode)}/simulator/rooms/${encodeURIComponent(roomCode)}`;
   return (await api.post<Room>(url, input)).data;
 }
+
+/** Download the property's twin as a Brick model (Turtle file). */
+export async function downloadBrick(propertyCode: string): Promise<void> {
+  const response = await api.get<string>(`${base(propertyCode)}/brick`, { responseType: "text" });
+  const blob = new Blob([response.data], { type: "text/turtle" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${propertyCode}-brick.ttl`;
+  link.click();
+  URL.revokeObjectURL(url);
+}

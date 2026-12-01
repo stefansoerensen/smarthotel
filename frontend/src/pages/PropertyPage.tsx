@@ -14,6 +14,7 @@ import RoomsTab from "../components/RoomsTab";
 import { useAuthStore } from "../hooks/useAuthStore";
 import { getCatalogue } from "../services/devices";
 import { getProperty, patchProperty } from "../services/estate";
+import { downloadBrick } from "../services/twin";
 import type { ApiError, Catalogue, Property } from "../types";
 
 const TABS = [
@@ -127,11 +128,21 @@ export default function PropertyPage() {
                 : ""}
             </p>
           </div>
-          {isAdmin && property && (
-            <button type="button" className="rounded px-3 py-1.5 text-sm text-burgundy hover:bg-burgundy-light" onClick={editProperty}>
-              Haus bearbeiten
+          <div className="flex gap-1">
+            <button
+              type="button"
+              className="rounded px-3 py-1.5 text-sm text-burgundy hover:bg-burgundy-light"
+              title="Digitaler Zwilling als Brick-1.4-Modell (Turtle)"
+              onClick={() => void run(() => downloadBrick(code)).catch(() => undefined)}
+            >
+              Brick-Modell
             </button>
-          )}
+            {isAdmin && property && (
+              <button type="button" className="rounded px-3 py-1.5 text-sm text-burgundy hover:bg-burgundy-light" onClick={editProperty}>
+                Haus bearbeiten
+              </button>
+            )}
+          </div>
         </div>
       )}
 

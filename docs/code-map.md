@@ -28,6 +28,7 @@
 | `services/twin/templates.py` | Room types, standard points, add/remove points |
 | `services/twin/rooms.py` | Rooms, rollout, point writes, simulator applied to rooms |
 | `services/twin/simulator.py` | Pure room simulator with a proportional controller |
+| `services/twin/brick.py` | Brick 1.4 model of a property, chAIn extension (ADR-0011) |
 | `api/native/twin.py` | Room types, rooms, rollout, simulator endpoints |
 | `alembic/versions/0002_sb1_twin.py` | SB1 tables |
 | `alembic/versions/0003_sb2_edge.py` | `commands`; gateway token hash; device health; desired values |
@@ -66,6 +67,7 @@
 | GET | `/properties/{code}` | signed in (scoped) |
 | PATCH | `/properties/{code}` | admin |
 | GET | `/device-catalogue` | signed in |
+| GET | `/properties/{code}/brick` | signed in (scoped); Turtle |
 | GET | `/properties/{code}/gateways` | signed in (scoped) |
 | POST | `/properties/{code}/gateways` | signed in (scoped) |
 | GET | `/properties/{code}/devices` | signed in (scoped); filters `kind`, `gateway_code`, `location`, `include_retired` |
@@ -120,7 +122,7 @@
 | `components/DeviceRegistry.tsx` | Geräte tab: list, filter, register |
 | `components/RoomTypesTab.tsx` | Raumtypen tab: templates, points, rollout |
 | `components/RoomsTab.tsx`, `components/RoomTile.tsx` | Zimmer tab: twin tiles and simulator |
-| `services/twin.ts` | Room types, rooms, rollout, simulator calls |
+| `services/twin.ts` | Room types, rooms, rollout, simulator calls, Brick download |
 | `utils/rooms.ts` | `parseRoomCodes` for "101-120, 201" |
 | `components/GatewaysPanel.tsx` | Gateways: status, register, token shown once |
 | `components/HotelOsTab.tsx`, `services/hotelOs.ts` | Hotel OS tab: link, price, sync, faults |

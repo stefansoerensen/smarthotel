@@ -1,6 +1,6 @@
 """Room types, rooms (the digital twin), rollout and the room simulator."""
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_clock, get_db, get_scoped_property
@@ -26,7 +26,7 @@ from app.schemas.native.twin import (
 )
 from app.services.devices import registry
 from app.services.edge import commands
-from app.services.twin import rooms, templates
+from app.services.twin import brick, rooms, templates
 
 router = APIRouter(tags=["twin"])
 
@@ -228,6 +228,22 @@ async def write_point(
     out = (await _rooms_out(db, prop, [room]))[0]
     await db.commit()
     return out
+
+
+# ---------- Brick model (ADR-0011) ----------
+
+
+@router.get("/properties/{property_code}/brick", response_class=Response)
+async def brick_model(
+    prop: Property = Depends(get_scoped_property),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """The twin of the property as a Brick 1.4 model in Turtle."""
+    return Response(
+        content=await brick.turtle(db, prop),
+        media_type="text/turtle",
+        headers={"Content-Disposition": f'attachment; filename="{prop.code}-brick.ttl"'},
+    )
 
 
 # ---------- simulator ----------
