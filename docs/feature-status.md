@@ -18,7 +18,7 @@ variables (b58), real bus protocols (after b32/a16/b08).**
 | SB7 — Access | 2 / 3 | Green in CI (4af7cf6), deployed. Door events wait for the lock vendor (b34). |
 | SB6 — Semantics and signals | 6 / 6 | Green in CI (f032810), deployed; new endpoints answer 401 without login/key on Railway. Signed-in pages not checked by the agent. |
 
-Counts: 59 endpoints · 15 tables · 117 backend tests (+2 migration) · 20 edge tests · 65 frontend tests.
+Counts: 59 endpoints · 15 tables · 118 backend tests (+2 migration) · 20 edge tests · 65 frontend tests.
 
 ## 2. Features
 
@@ -64,6 +64,7 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
 | Frontend: Brick download, alarms and proposal on tiles, leak simulation, tab Inbetriebnahme | Frontend | Done | SB6·5 | CI green (f032810), deployed; not seen signed in. |
 | Room keys: lock API for the Hotel OS, simulated lock system, tab Zutritt | Access + Frontend | Done | SB7·1 | ADR-0013, hub d45. pms-clone's door-system connector points here. |
 | Room type preset `chain_edge` (measured only), protocol `chain_edge` | Twin + Frontend | In progress | SB8·1 | hub b63, ADR-0010. |
+| Monthly energy report E-40 in the v2 feed | Integration | In progress | SB6 follow-up | First job round of a month, once per property (hub b62). |
 | Frontend: Mandant anlegen (admin) | Frontend | Done | SB0·6 | CI run 43259030276 green; 6d9d6fa deployed, form shown to the admin there. Not yet submitted. |
 | CI workflow, Dockerfile | Delivery | Done | SB0·7 | Image built and smoke-tested in CI. |
 | Railway deployment | Delivery | Verified | SB0·7 | Commit 39ab656 deployed; `/api/health` reports the database. |
@@ -124,3 +125,4 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
 - 2026-12-01 — Fix: the leak button on a room tile finds the leak sensor by kind, not by the key `leak` (keys come from the label, e.g. `leckage`).
 - 2026-12-01 — SB7 task 1: room keys issued for the Hotel OS (module access, migration 0008, ADR-0013).
 - 2026-12-01 — SB8 task 1: room type preset for existing rooms with chAIn Edge, measured only.
+- 2026-12-01 — E-40 `energy.period_reported`: monthly energy report in the v2 feed.

@@ -32,6 +32,7 @@
 | `models/access/access_key.py` | `access_keys` |
 | `api/native/access.py` | Lock API for the Hotel OS, key list |
 | `alembic/versions/0008_sb7_access.py` | SB7: `access_keys` |
+| `services/integration/energy_report.py` | Monthly energy report E-40, once per property and month |
 | `services/twin/observe.py` | Room observations: presence, status proposal (E-15), alarms (E-19/E-20), leak closes shut-off valves |
 | `services/twin/brick.py` | Brick 1.4 model of a property, chAIn extension (ADR-0011) |
 | `api/native/twin.py` | Room types, rooms, rollout, simulator endpoints |

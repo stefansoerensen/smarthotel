@@ -341,6 +341,7 @@ V2_TYPES: dict[tuple[str, str], str] = {
     ("device", "status_changed"): "device.status_changed",
     ("gateway", "status_changed"): "device.status_changed",
     ("dataquality", "rule_violated"): "dataquality.rule_violated",
+    ("energy", "period_reported"): "energy.period_reported",
 }
 
 

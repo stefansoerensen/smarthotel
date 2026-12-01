@@ -15,7 +15,7 @@ from app.models.estate.property import Property
 from app.models.integration.hotel_os_link import HotelOsLink
 from app.services.devices import registry
 from app.services.edge import commands
-from app.services.integration import occupancy
+from app.services.integration import energy_report, occupancy
 from app.services.integration.hotel_os import HotelOs, HttpHotelOs, configured_client
 from app.services.twin import observe
 
@@ -77,6 +77,7 @@ async def observe_all(session: AsyncSession, *, now: datetime) -> int:
     for prop in result.scalars().all():
         await registry.mark_offline_gateways(session, prop, now=now)
         to_command = await observe.observe_property(session, prop, now=now)
+        await energy_report.report_due(session, prop, now=now)
         await commands.queue_points(session, prop, to_command, now=now)
         count += 1
     return count

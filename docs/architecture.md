@@ -154,7 +154,8 @@ The Hotel OS live P&L reads one night per call from `/api/integrations/hotel-os/
   platform only proposes.
 - **Signals to the Hotel OS (ADR-0012).** A departure emits `cleaning.task_created` (E-16) with
   whether the room was used; device health ok ↔ fault and gateways going offline (job round) or
-  back online emit `device.status_changed` (E-69). The Hotel OS pulls all catalogue events from
+  back online emit `device.status_changed` (E-69); the first job round of a month emits
+  `energy.period_reported` (E-40) for the previous month. The Hotel OS pulls all catalogue events from
   `/api/integrations/hotel-os/v2/events` with a cursor.
 
 ## Access (SB7, ADR-0013)

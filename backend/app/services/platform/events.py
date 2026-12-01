@@ -78,3 +78,17 @@ async def list_after(
         )
     stmt = stmt.order_by(OutboxEvent.occurred_at, OutboxEvent.id).limit(limit)
     return list((await session.execute(stmt)).scalars())
+
+
+async def exists(session: AsyncSession, *, topic: str, event_type: str, entity_code: str) -> bool:
+    """True when such an event was recorded already (for once-only reports)."""
+    result = await session.execute(
+        select(OutboxEvent.id)
+        .where(
+            OutboxEvent.topic == topic,
+            OutboxEvent.event_type == event_type,
+            OutboxEvent.entity_code == entity_code,
+        )
+        .limit(1)
+    )
+    return result.first() is not None
