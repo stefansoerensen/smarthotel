@@ -117,3 +117,4 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
   property gateway in prose to keep it apart from the chAIn Edge hardware. Docs only, no code change.
 - 2026-11-30 — Gap analysis against the SBM requirements catalogue (60 rows) and event catalogue
   (80 events): docs/sbm-requirements-gap.md. Docs only.
+- 2026-12-01 — Fix: the leak button on a room tile finds the leak sensor by kind, not by the key `leak` (keys come from the label, e.g. `leckage`).

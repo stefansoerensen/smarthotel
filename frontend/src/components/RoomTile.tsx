@@ -54,7 +54,8 @@ export default function RoomTile({ room, onSetpoint, onSimulate }: RoomTileProps
   const meter = valueOf(room, "heat_meter");
   const cold = temperature !== null && temperature < setpoint - 1;
   const alarms = room.alarms ?? [];
-  const leak = (valueOf(room, "leak") ?? 0) >= 0.5;
+  const leakPoint = room.points.find((p) => p.kind === "leak_sensor");
+  const leak = (leakPoint?.value ?? 0) >= 0.5;
 
   return (
     <article aria-label={`Zimmer ${room.code}`} className="flex flex-col gap-2 rounded-lg bg-white p-3 shadow-sm">
@@ -142,11 +143,11 @@ export default function RoomTile({ room, onSetpoint, onSimulate }: RoomTileProps
             {present ? "anwesend" : "abwesend"}
           </button>
         )}
-        {has(room, "leak") && !edge && (
+        {leakPoint && !edge && (
           <button
             type="button"
             className={`${chip} ${leak ? "bg-burgundy text-white" : "bg-bone"}`}
-            onClick={() => void onSimulate({ values: { leak: leak ? 0 : 1 } }).catch(() => undefined)}
+            onClick={() => void onSimulate({ values: { [leakPoint.key]: leak ? 0 : 1 } }).catch(() => undefined)}
           >
             <Droplets size={12} aria-hidden />
             {leak ? "Leckage beheben" : "Leckage simulieren"}

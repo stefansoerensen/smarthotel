@@ -95,8 +95,9 @@ describe("RoomTile", () => {
 
   it("simulates a leak in a simulated room with a leak sensor", async () => {
     const onSimulate = vi.fn().mockResolvedValue(undefined);
-    render(<RoomTile room={{ ...room, points: [...room.points, point("leak", 0)] }} onSetpoint={vi.fn()} onSimulate={onSimulate} />);
+    const sensor = { ...point("leckage_bad", 0), kind: "leak_sensor" };
+    render(<RoomTile room={{ ...room, points: [...room.points, sensor] }} onSetpoint={vi.fn()} onSimulate={onSimulate} />);
     await userEvent.click(screen.getByRole("button", { name: "Leckage simulieren" }));
-    expect(onSimulate).toHaveBeenCalledWith({ values: { leak: 1 } });
+    expect(onSimulate).toHaveBeenCalledWith({ values: { leckage_bad: 1 } });
   });
 });
