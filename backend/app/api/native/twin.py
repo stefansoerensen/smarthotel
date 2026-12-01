@@ -26,7 +26,7 @@ from app.schemas.native.twin import (
 )
 from app.services.devices import registry
 from app.services.edge import commands
-from app.services.twin import brick, rooms, templates
+from app.services.twin import brick, observe, rooms, templates
 
 router = APIRouter(tags=["twin"])
 
@@ -67,6 +67,10 @@ async def _rooms_out(db: AsyncSession, prop: Property, items: list[Room]) -> lis
             occupancy=r.occupancy,
             mode=r.mode,
             reservation_code=r.reservation_code,
+            sensed=r.sensed,
+            presence_seen_at=r.presence_seen_at,
+            status_proposal=r.status_proposal,
+            alarms=list(r.alarms or []),
             points=[
                 RoomPointOut(
                     key=p.key,
@@ -260,6 +264,8 @@ async def simulator_step(
     count = await rooms.simulate_step(
         db, prop, minutes=data.minutes, outdoor=data.outdoor, now=clock.now()
     )
+    to_command = await observe.observe_property(db, prop, now=clock.now())
+    await commands.queue_points(db, prop, to_command, now=clock.now())
     await db.commit()
     return SimulatorStepOut(rooms=count, minutes=data.minutes, outdoor=data.outdoor)
 
@@ -275,8 +281,10 @@ async def simulator_room(
     """Open or close the window or mark presence of a simulated room."""
     room = await rooms.get_room(db, prop, room_code)
     await rooms.simulate_inputs(
-        db, room, window=data.window, presence=data.presence, now=clock.now()
+        db, room, window=data.window, presence=data.presence, values=data.values, now=clock.now()
     )
+    to_command = await observe.observe_rooms(db, prop, [room], now=clock.now())
+    await commands.queue_points(db, prop, to_command, now=clock.now())
     out = (await _rooms_out(db, prop, [room]))[0]
     await db.commit()
     return out

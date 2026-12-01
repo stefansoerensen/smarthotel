@@ -139,3 +139,16 @@ The Hotel OS live P&L reads one night per call from `/api/integrations/hotel-os/
   `HOTEL_OS_SYNC_MINUTES`.
 - **Overview** per property: rooms by occupancy and mode, average temperature of occupied rooms,
   faults, gateways, kWh yesterday, open commands.
+
+## Semantics and signals (SB6, ADR-0011)
+
+- **Brick model.** `GET /api/properties/{code}/brick` describes building, floors, guest rooms,
+  equipment and points in Brick 1.4 plus a small chAIn extension. Postgres stays the record; the
+  model is generated on request and checked against Brick's SHACL shapes in tests.
+- **Room observations.** After every gateway reading, simulator change and job round,
+  `services/twin/observe.py` applies deterministic rules: presence sets `sensed`; a vacant room
+  with presence or an occupied room without presence for 24 h becomes a `status_proposal`
+  (event `room.status_changed`, E-15); humidity > 70 %, CO₂ > 1 500 ppm and a leak open one
+  `ticket.created` (E-19) and close it with `ticket.resolved` (E-20); a leak sets every shut-off
+  valve of the room to 0 (a command when it sits behind a gateway). The Hotel OS decides; the
+  platform only proposes.

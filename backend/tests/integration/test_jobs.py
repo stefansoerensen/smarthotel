@@ -82,3 +82,27 @@ async def test_lock_lets_only_one_runner_through(db: AsyncSession, engine) -> No
 
 async def test_jobs_are_off_in_tests(client) -> None:
     assert client._transport.app.state.jobs is None  # type: ignore[attr-defined]
+
+
+async def test_observation_round_updates_time_based_proposals(db: AsyncSession) -> None:
+    from app.services.twin import rooms, templates
+
+    prop = await create_property(db)
+    room_type = await templates.create_room_type(
+        db, prop, code="STD", name="Standard", standard_points=True
+    )
+    await rooms.rollout(db, prop, room_type, ["101"])
+    room = await rooms.get_room(db, prop, "101")
+    await rooms.apply_mode(
+        db,
+        prop,
+        room,
+        occupancy="occupied",
+        mode="comfort",
+        reservation_code="R1",
+        setpoint=21,
+        now=NOW,
+    )
+
+    assert await jobs.observe_all(db, now=NOW + timedelta(hours=25)) == 1
+    assert (await rooms.get_room(db, prop, "101")).status_proposal == "no_presence_24h"

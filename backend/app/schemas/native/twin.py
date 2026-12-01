@@ -99,6 +99,10 @@ class RoomOut(BaseModel):
     occupancy: str | None
     mode: str | None
     reservation_code: str | None
+    sensed: str | None = None
+    presence_seen_at: datetime | None = None
+    status_proposal: str | None = None
+    alarms: list[str] = []
     points: list[RoomPointOut]
 
 
@@ -128,3 +132,4 @@ class SimulatorRoomIn(BaseModel):
 
     window: bool | None = None
     presence: bool | None = None
+    values: dict[str, float] | None = None

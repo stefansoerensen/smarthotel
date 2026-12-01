@@ -13,8 +13,10 @@ from app.core.config import settings
 from app.core.database import SessionLocal
 from app.models.estate.property import Property
 from app.models.integration.hotel_os_link import HotelOsLink
+from app.services.edge import commands
 from app.services.integration import occupancy
 from app.services.integration.hotel_os import HotelOs, HttpHotelOs, configured_client
+from app.services.twin import observe
 
 logger = logging.getLogger(__name__)
 
@@ -67,25 +69,38 @@ async def sync_due_links(
     return synced
 
 
+async def observe_all(session: AsyncSession, *, now: datetime) -> int:
+    """Re-evaluate the room observations of every property (time-based proposals, SB6)."""
+    result = await session.execute(select(Property).order_by(Property.code))
+    count = 0
+    for prop in result.scalars().all():
+        to_command = await observe.observe_property(session, prop, now=now)
+        await commands.queue_points(session, prop, to_command, now=now)
+        count += 1
+    return count
+
+
 async def run_once() -> None:
     """One round of all jobs, if this process gets the lock."""
     client = hotel_os_client()
-    if client is None:
-        return
     async with SessionLocal() as session:
         connection = await session.connection()
         if not await try_lock(connection):
             return
         try:
-            synced = await sync_due_links(
-                session,
-                client,
-                now=SystemClock().now(),
-                interval=timedelta(minutes=settings.hotel_os_sync_minutes),
-            )
+            now = SystemClock().now()
+            await observe_all(session, now=now)
             await session.commit()
-            if synced:
-                logger.info("hotel os sync: %s", ", ".join(synced))
+            if client is not None:
+                synced = await sync_due_links(
+                    session,
+                    client,
+                    now=now,
+                    interval=timedelta(minutes=settings.hotel_os_sync_minutes),
+                )
+                await session.commit()
+                if synced:
+                    logger.info("hotel os sync: %s", ", ".join(synced))
         finally:
             await unlock(await session.connection())
             await session.commit()

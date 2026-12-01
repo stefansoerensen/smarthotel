@@ -26,7 +26,7 @@ from app.schemas.edge import (
 )
 from app.services.devices import registry
 from app.services.edge import commands
-from app.services.twin import rooms
+from app.services.twin import observe, rooms
 
 router = APIRouter(prefix="/edge/v1", tags=["edge"])
 _bearer = HTTPBearer(auto_error=False)
@@ -93,18 +93,28 @@ async def readings(
     data: ReadingsIn,
     gateway: Gateway = Depends(get_gateway),
     db: AsyncSession = Depends(get_db),
+    clock: Clock = Depends(get_clock),
 ) -> ReadingsOut:
     """Apply readings to the twin; older or unknown ones are ignored, so replays are harmless."""
     devices = {d.code: d for d in await registry.gateway_devices(db, gateway)}
     accepted = ignored = 0
+    changed: set = set()
     for reading in sorted(data.readings, key=lambda r: r.measured_at):
         device = devices.get(reading.device_code)
         if device is not None and await rooms.apply_reading(
             db, device.id, reading.value, reading.measured_at
         ):
             accepted += 1
+            changed.add(device.id)
         else:
             ignored += 1
+    if changed:
+        prop = await db.get(Property, gateway.property_id)
+        if prop is not None:
+            now = clock.now()
+            observed = await rooms.rooms_of_devices(db, changed)
+            to_command = await observe.observe_rooms(db, prop, observed, now=now)
+            await commands.queue_points(db, prop, to_command, now=now)
     await db.commit()
     return ReadingsOut(accepted=accepted, ignored=ignored)
 

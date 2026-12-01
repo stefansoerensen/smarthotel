@@ -13,7 +13,7 @@ from app.core.errors import DomainError, NotFoundError
 from app.models.twin.history import MeterReading, OccupancyPeriod
 from app.models.twin.room import Room, RoomPoint
 from app.models.twin.room_type import RoomType
-from app.services.devices import registry
+from app.services.devices import catalogue, registry
 from app.services.platform import events
 from app.services.twin import simulator, templates
 
@@ -251,6 +251,18 @@ async def apply_reading(
     return True
 
 
+async def rooms_of_devices(session: AsyncSession, device_ids: set) -> list[Room]:
+    """The rooms whose twin points belong to ``device_ids``."""
+    if not device_ids:
+        return []
+    result = await session.execute(
+        select(Room)
+        .where(Room.id.in_(select(RoomPoint.room_id).where(RoomPoint.device_id.in_(device_ids))))
+        .order_by(Room.code)
+    )
+    return list(result.scalars())
+
+
 async def _point(session: AsyncSession, room: Room, key: str) -> RoomPoint:
     point = next((p for p in (await points_of(session, [room.id]))[room.id] if p.key == key), None)
     if point is None:
@@ -287,8 +299,9 @@ async def simulate_inputs(
     window: bool | None,
     presence: bool | None,
     now: datetime,
+    values: dict[str, float] | None = None,
 ) -> None:
-    """Let the simulator open or close a window or mark the room occupied."""
+    """Let the simulator open or close a window, mark presence or set measured values."""
     if room.id in await edge_room_ids(session, [room.id]):
         raise DomainError(
             "twin.edge_room", f"Room '{room.code}' is run by its gateway, not the cloud simulator"
@@ -297,6 +310,16 @@ async def simulate_inputs(
     for key, flag in (("window", window), ("presence", presence)):
         if flag is not None and key in points:
             _set(points[key], 1.0 if flag else 0.0, now=now, source="simulator")
+    for key, value in (values or {}).items():
+        point = points.get(key)
+        if point is None:
+            raise NotFoundError("room_point", key)
+        if point.kind not in catalogue.SENSOR_KINDS:
+            raise DomainError(
+                "twin.not_measured", f"Point '{key}' is not measured; the simulator cannot set it"
+            )
+        _set(point, value, now=now, source="simulator")
+        _record_meter(session, point, value, now, "simulator")
     await session.flush()
 
 

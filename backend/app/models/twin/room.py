@@ -3,7 +3,8 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,6 +32,16 @@ class Room(TimestampMixin, Base):
     mode: Mapped[str | None] = mapped_column(String(20), nullable=True)
     mode_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     reservation_code: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    # What the sensors see (SB6): present or absent, a proposal for the Hotel OS, open alarms.
+    sensed: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    sensed_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    presence_seen_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    status_proposal: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    alarms: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
 
 
 class RoomPoint(TimestampMixin, Base):

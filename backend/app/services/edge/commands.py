@@ -12,11 +12,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import DomainError, NotFoundError
 from app.core.query import paginate
 from app.models.edge.command import Command
+from app.services.devices import registry
 
 if TYPE_CHECKING:
     from app.models.devices.device import Device
     from app.models.devices.gateway import Gateway
     from app.models.estate.property import Property
+    from app.models.twin.room import RoomPoint
 
 ACK_STATUSES = ("done", "failed", "refused")
 
@@ -106,3 +108,18 @@ async def count_open(session: AsyncSession, prop: Property) -> int:
         .where(Command.property_id == prop.id, Command.status.in_(("pending", "sent")))
     )
     return int(result.scalar_one())
+
+
+async def queue_points(
+    session: AsyncSession, prop: Property, points: list[RoomPoint], *, now: datetime
+) -> list[Command]:
+    """Queue the desired value of each point for its device behind a gateway."""
+    queued: list[Command] = []
+    for point in points:
+        if point.device_id is None or point.desired is None:
+            continue
+        device = await registry.get_device_by_id(session, point.device_id)
+        queued.append(
+            await create(session, prop, device, key=point.key, value=point.desired, now=now)
+        )
+    return queued

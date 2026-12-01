@@ -19,7 +19,7 @@ HT-240, HT-246, IT-201, IT-203 (docs/sbm-requirements-gap.md). Still simulators 
 - [x] `GET /api/properties/{code}/brick` (Turtle); Brick 1.4 vendored for tests only.
 
 ### Task 2: Room observations
-- [ ] Tests: presence marks the room present and remembers when; a room the Hotel OS calls vacant
+- [x] Tests: presence marks the room present and remembers when; a room the Hotel OS calls vacant
   with presence becomes a status proposal (E-15 `room.status_changed`); humidity above 70 %, CO₂
   above 1 500 ppm and a leak open an alarm once (E-19 `ticket.created`) and close it when the value
   is back; a leak closes the room's shut-off valve (a command behind a gateway); readings from the

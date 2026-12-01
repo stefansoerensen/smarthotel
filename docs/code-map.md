@@ -28,9 +28,11 @@
 | `services/twin/templates.py` | Room types, standard points, add/remove points |
 | `services/twin/rooms.py` | Rooms, rollout, point writes, simulator applied to rooms |
 | `services/twin/simulator.py` | Pure room simulator with a proportional controller |
+| `services/twin/observe.py` | Room observations: presence, status proposal (E-15), alarms (E-19/E-20), leak closes shut-off valves |
 | `services/twin/brick.py` | Brick 1.4 model of a property, chAIn extension (ADR-0011) |
 | `api/native/twin.py` | Room types, rooms, rollout, simulator endpoints |
 | `alembic/versions/0002_sb1_twin.py` | SB1 tables |
+| `alembic/versions/0006_sb6_observations.py` | SB6: `rooms.sensed`, `sensed_since`, `presence_seen_at`, `status_proposal`, `alarms` |
 | `alembic/versions/0003_sb2_edge.py` | `commands`; gateway token hash; device health; desired values |
 | `models/edge/command.py`, `services/edge/commands.py` | Commands: create, hand out, acknowledge |
 | `api/edge/v1.py`, `schemas/edge.py` | Edge protocol v1 for gateways |
