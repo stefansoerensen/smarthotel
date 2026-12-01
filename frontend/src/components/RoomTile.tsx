@@ -1,4 +1,4 @@
-import { DoorOpen, Minus, Plus, User } from "lucide-react";
+import { AlertTriangle, DoorOpen, Droplets, Minus, Plus, User } from "lucide-react";
 import type { Room, SimulatorRoomInput } from "../types";
 
 interface RoomTileProps {
@@ -31,6 +31,16 @@ const MODE: Record<NonNullable<Room["mode"]>, string> = {
   eco: "Eco",
 };
 
+const ALARM: Record<string, string> = {
+  humidity: "Feuchte hoch",
+  co2: "CO₂ hoch",
+  leak: "Leckage",
+};
+const PROPOSAL: Record<string, string> = {
+  occupied_unexpected: "Vorschlag: Präsenz, laut Hotel OS frei",
+  no_presence_24h: "Vorschlag: seit 24 h keine Präsenz",
+};
+
 /** One room of the twin: temperature, set point, window, presence, valve, heat meter. */
 export default function RoomTile({ room, onSetpoint, onSimulate }: RoomTileProps) {
   const temperature = valueOf(room, "temperature");
@@ -43,6 +53,8 @@ export default function RoomTile({ room, onSetpoint, onSimulate }: RoomTileProps
   const valve = valueOf(room, "valve");
   const meter = valueOf(room, "heat_meter");
   const cold = temperature !== null && temperature < setpoint - 1;
+  const alarms = room.alarms ?? [];
+  const leak = (valueOf(room, "leak") ?? 0) >= 0.5;
 
   return (
     <article aria-label={`Zimmer ${room.code}`} className="flex flex-col gap-2 rounded-lg bg-white p-3 shadow-sm">
@@ -59,6 +71,17 @@ export default function RoomTile({ room, onSetpoint, onSimulate }: RoomTileProps
           {room.mode ? ` · ${MODE[room.mode]}` : ""}
         </p>
       )}
+      {alarms.length > 0 && (
+        <ul aria-label="Alarme" className="flex flex-wrap gap-1">
+          {alarms.map((name) => (
+            <li key={name} className={`${chip} bg-burgundy text-white`}>
+              <AlertTriangle size={12} aria-hidden />
+              {ALARM[name] ?? name}
+            </li>
+          ))}
+        </ul>
+      )}
+      {room.status_proposal && <p className="text-xs text-burgundy">{PROPOSAL[room.status_proposal] ?? room.status_proposal}</p>}
       {has(room, "temperature") && (
         <p className={`text-2xl font-semibold ${cold ? "text-burgundy" : ""}`}>
           {temperature === null ? "–" : `${de1.format(temperature)} °C`}
@@ -117,6 +140,16 @@ export default function RoomTile({ room, onSetpoint, onSimulate }: RoomTileProps
           >
             <User size={12} aria-hidden />
             {present ? "anwesend" : "abwesend"}
+          </button>
+        )}
+        {has(room, "leak") && !edge && (
+          <button
+            type="button"
+            className={`${chip} ${leak ? "bg-burgundy text-white" : "bg-bone"}`}
+            onClick={() => void onSimulate({ values: { leak: leak ? 0 : 1 } }).catch(() => undefined)}
+          >
+            <Droplets size={12} aria-hidden />
+            {leak ? "Leckage beheben" : "Leckage simulieren"}
           </button>
         )}
       </div>

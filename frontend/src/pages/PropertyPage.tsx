@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import AddressImportDialog from "../components/AddressImportDialog";
 import CommandsPanel from "../components/CommandsPanel";
+import CommissioningTab from "../components/CommissioningTab";
 import DeviceRegistry from "../components/DeviceRegistry";
 import OverviewBar from "../components/OverviewBar";
 import EnergyTab from "../components/EnergyTab";
@@ -23,6 +24,7 @@ const TABS = [
   { id: "geraete", label: "Geräte" },
   { id: "energie", label: "Energie" },
   { id: "hotel-os", label: "Hotel OS" },
+  { id: "inbetriebnahme", label: "Inbetriebnahme" },
 ] as const;
 
 export default function PropertyPage() {
@@ -179,6 +181,7 @@ export default function PropertyPage() {
       )}
       {tab === "energie" && <EnergyTab propertyCode={code} />}
       {tab === "hotel-os" && <HotelOsTab propertyCode={code} />}
+      {tab === "inbetriebnahme" && <CommissioningTab propertyCode={code} />}
       {error && (
         <p role="alert" className="text-burgundy">
           {error}

@@ -36,7 +36,7 @@ HT-240, HT-246, IT-201, IT-203 (docs/sbm-requirements-gap.md). Still simulators 
   E-67 `dataquality.rule_violated`; the property summary counts tested, passed and failed points.
 
 ### Task 5: Frontend
-- [ ] Brick download, alarms and status proposal on the room tiles, tab "Inbetriebnahme".
+- [x] Brick download, alarms and status proposal on the room tiles, tab "Inbetriebnahme".
 
 ### Task 6: Verification
 - [ ] Green CI; on Railway the pages answer (read only).

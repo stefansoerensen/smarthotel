@@ -171,7 +171,14 @@ export interface RoomPoint {
   source: string | null;
   desired: number | null;
   desired_at: string | null;
+  commissioning?: "passed" | "failed" | null;
+  commissioning_note?: string | null;
+  commissioned_at?: string | null;
+  commissioned_by?: string | null;
 }
+
+export type StatusProposal = "occupied_unexpected" | "no_presence_24h";
+export type AlarmName = "humidity" | "co2" | "leak";
 
 export interface Room {
   code: string;
@@ -182,12 +189,37 @@ export interface Room {
   occupancy: "vacant" | "arriving" | "occupied" | null;
   mode: "eco" | "preheat" | "comfort" | null;
   reservation_code: string | null;
+  sensed?: "present" | "absent" | null;
+  presence_seen_at?: string | null;
+  status_proposal?: StatusProposal | null;
+  alarms?: string[];
   points: RoomPoint[];
 }
 
 export interface SimulatorRoomInput {
   window?: boolean;
   presence?: boolean;
+  values?: Record<string, number>;
+}
+
+export interface CommissioningInput {
+  result: "passed" | "failed";
+  note?: string;
+}
+
+export interface CommissioningCount {
+  total: number;
+  passed: number;
+  failed: number;
+  open: number;
+}
+
+export interface CommissioningRoom extends CommissioningCount {
+  room_code: string;
+}
+
+export interface CommissioningSummary extends CommissioningCount {
+  rooms: CommissioningRoom[];
 }
 
 export interface HotelOsLink {

@@ -127,8 +127,9 @@
 | `components/TenantItem.tsx` | Tenant with in-place rename |
 | `components/DeviceRegistry.tsx` | Geräte tab: list, filter, register |
 | `components/RoomTypesTab.tsx` | Raumtypen tab: templates, points, rollout |
-| `components/RoomsTab.tsx`, `components/RoomTile.tsx` | Zimmer tab: twin tiles and simulator |
-| `services/twin.ts` | Room types, rooms, rollout, simulator calls, Brick download |
+| `components/RoomsTab.tsx`, `components/RoomTile.tsx` | Zimmer tab: twin tiles, alarms, status proposal, simulator (incl. leak) |
+| `components/CommissioningTab.tsx` | Inbetriebnahme tab: point-to-point test per data point |
+| `services/twin.ts` | Room types, rooms, rollout, simulator calls, Brick download, commissioning |
 | `utils/rooms.ts` | `parseRoomCodes` for "101-120, 201" |
 | `components/GatewaysPanel.tsx` | Gateways: status, register, token shown once |
 | `components/HotelOsTab.tsx`, `services/hotelOs.ts` | Hotel OS tab: link, price, sync, faults |

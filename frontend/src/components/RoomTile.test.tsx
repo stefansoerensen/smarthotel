@@ -79,4 +79,24 @@ describe("RoomTile", () => {
     );
     expect(screen.getByText("Anreise heute · Vorheizen")).toBeInTheDocument();
   });
+
+  it("shows alarms and the status proposal", () => {
+    render(
+      <RoomTile
+        room={{ ...room, alarms: ["humidity", "leak"], status_proposal: "occupied_unexpected", sensed: "present", presence_seen_at: null }}
+        onSetpoint={vi.fn()}
+        onSimulate={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Feuchte hoch")).toBeInTheDocument();
+    expect(screen.getByText("Leckage")).toBeInTheDocument();
+    expect(screen.getByText("Vorschlag: Präsenz, laut Hotel OS frei")).toBeInTheDocument();
+  });
+
+  it("simulates a leak in a simulated room with a leak sensor", async () => {
+    const onSimulate = vi.fn().mockResolvedValue(undefined);
+    render(<RoomTile room={{ ...room, points: [...room.points, point("leak", 0)] }} onSetpoint={vi.fn()} onSimulate={onSimulate} />);
+    await userEvent.click(screen.getByRole("button", { name: "Leckage simulieren" }));
+    expect(onSimulate).toHaveBeenCalledWith({ values: { leak: 1 } });
+  });
 });

@@ -1,4 +1,6 @@
 import type {
+  CommissioningInput,
+  CommissioningSummary,
   Page,
   PointInput,
   RolloutInput,
@@ -66,4 +68,18 @@ export async function downloadBrick(propertyCode: string): Promise<void> {
   link.download = `${propertyCode}-brick.ttl`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+export async function commissionPoint(
+  propertyCode: string,
+  roomCode: string,
+  key: string,
+  input: CommissioningInput,
+): Promise<Room> {
+  const url = `${base(propertyCode)}/rooms/${encodeURIComponent(roomCode)}/points/${encodeURIComponent(key)}/commissioning`;
+  return (await api.put<Room>(url, input)).data;
+}
+
+export async function getCommissioning(propertyCode: string): Promise<CommissioningSummary> {
+  return (await api.get<CommissioningSummary>(`${base(propertyCode)}/commissioning`)).data;
 }
