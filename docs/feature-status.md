@@ -14,9 +14,10 @@ variables (b58), real bus protocols (after b32/a16/b08).**
 | SB3 — Coupling with the Hotel OS | 5 / 5 | Green in CI, deployed; webhook and inbox endpoint answer 401 without secret. Not linked to pms-clone yet (b57, b58). |
 | SB4 — Energy | 5 / 5 | Green in CI (05cd509), deployed; energy endpoints answer on Railway. |
 | SB5 — Operations | 4 / 5 | Green in CI (e28ce84), deployed; on Railway only health, 401 without login and the bundle checked. |
+| SB7 — Access | 1 / 3 | Task 1 built; CI pending. Door events wait for the lock vendor (b34). |
 | SB6 — Semantics and signals | 6 / 6 | Green in CI (f032810), deployed; new endpoints answer 401 without login/key on Railway. Signed-in pages not checked by the agent. |
 
-Counts: 56 endpoints · 14 tables · 112 backend tests (+2 migration) · 20 edge tests · 62 frontend tests.
+Counts: 59 endpoints · 15 tables · 116 backend tests (+2 migration) · 20 edge tests · 64 frontend tests.
 
 ## 2. Features
 
@@ -60,6 +61,7 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
 | Signals for the Hotel OS: cleaning on departure (E-16), device/gateway status (E-69), v2 event feed | Integration | Done | SB6·3 | ADR-0012, contracts/hotel-os-v2. Deployed; answers 401 without key. pms-clone does not read it yet (b57). |
 | Commissioning: point-to-point test per data point, failure → E-67, summary per room | Twin | Done | SB6·4 | HT-246. |
 | Frontend: Brick download, alarms and proposal on tiles, leak simulation, tab Inbetriebnahme | Frontend | Done | SB6·5 | CI green (f032810), deployed; not seen signed in. |
+| Room keys: lock API for the Hotel OS, simulated lock system, tab Zutritt | Access + Frontend | In progress | SB7·1 | ADR-0013, hub d45. pms-clone's door-system connector points here. |
 | Frontend: Mandant anlegen (admin) | Frontend | Done | SB0·6 | CI run 43259030276 green; 6d9d6fa deployed, form shown to the admin there. Not yet submitted. |
 | CI workflow, Dockerfile | Delivery | Done | SB0·7 | Image built and smoke-tested in CI. |
 | Railway deployment | Delivery | Verified | SB0·7 | Commit 39ab656 deployed; `/api/health` reports the database. |
@@ -118,3 +120,4 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
 - 2026-11-30 — Gap analysis against the SBM requirements catalogue (60 rows) and event catalogue
   (80 events): docs/sbm-requirements-gap.md. Docs only.
 - 2026-12-01 — Fix: the leak button on a room tile finds the leak sensor by kind, not by the key `leak` (keys come from the label, e.g. `leckage`).
+- 2026-12-01 — SB7 task 1: room keys issued for the Hotel OS (module access, migration 0008, ADR-0013).

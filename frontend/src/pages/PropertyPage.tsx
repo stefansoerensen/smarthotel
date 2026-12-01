@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
+import AccessTab from "../components/AccessTab";
 import AddressImportDialog from "../components/AddressImportDialog";
 import CommandsPanel from "../components/CommandsPanel";
 import CommissioningTab from "../components/CommissioningTab";
@@ -24,6 +25,7 @@ const TABS = [
   { id: "geraete", label: "Geräte" },
   { id: "energie", label: "Energie" },
   { id: "hotel-os", label: "Hotel OS" },
+  { id: "zutritt", label: "Zutritt" },
   { id: "inbetriebnahme", label: "Inbetriebnahme" },
 ] as const;
 
@@ -181,6 +183,7 @@ export default function PropertyPage() {
       )}
       {tab === "energie" && <EnergyTab propertyCode={code} />}
       {tab === "hotel-os" && <HotelOsTab propertyCode={code} />}
+      {tab === "zutritt" && <AccessTab propertyCode={code} />}
       {tab === "inbetriebnahme" && <CommissioningTab propertyCode={code} />}
       {error && (
         <p role="alert" className="text-burgundy">

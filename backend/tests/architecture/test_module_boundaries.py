@@ -4,7 +4,7 @@ import ast
 from pathlib import Path
 
 APP = Path(__file__).resolve().parents[2] / "app"
-MODULES = {"platform", "estate", "devices", "twin", "edge", "energy", "integration"}
+MODULES = {"platform", "estate", "devices", "twin", "edge", "energy", "access", "integration"}
 ALLOWED: dict[str, set[str]] = {
     "platform": set(),
     "estate": {"platform"},
@@ -12,7 +12,8 @@ ALLOWED: dict[str, set[str]] = {
     "twin": {"devices", "estate", "platform"},
     "edge": {"twin", "devices", "estate", "platform"},
     "energy": {"twin", "estate", "platform"},
-    "integration": {"energy", "edge", "twin", "devices", "estate", "platform"},
+    "access": {"twin", "devices", "estate", "platform"},
+    "integration": {"access", "energy", "edge", "twin", "devices", "estate", "platform"},
 }
 
 

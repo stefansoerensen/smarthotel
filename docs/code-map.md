@@ -28,6 +28,10 @@
 | `services/twin/templates.py` | Room types, standard points, add/remove points |
 | `services/twin/rooms.py` | Rooms, rollout, point writes, simulator applied to rooms |
 | `services/twin/simulator.py` | Pure room simulator with a proportional controller |
+| `services/access/keys.py`, `services/access/locks.py` | Room keys for the Hotel OS; lock system seam with simulator (ADR-0013) |
+| `models/access/access_key.py` | `access_keys` |
+| `api/native/access.py` | Lock API for the Hotel OS, key list |
+| `alembic/versions/0008_sb7_access.py` | SB7: `access_keys` |
 | `services/twin/observe.py` | Room observations: presence, status proposal (E-15), alarms (E-19/E-20), leak closes shut-off valves |
 | `services/twin/brick.py` | Brick 1.4 model of a property, chAIn extension (ADR-0011) |
 | `api/native/twin.py` | Room types, rooms, rollout, simulator endpoints |
@@ -71,6 +75,9 @@
 | PATCH | `/properties/{code}` | admin |
 | GET | `/device-catalogue` | signed in |
 | GET | `/properties/{code}/brick` | signed in (scoped); Turtle |
+| POST | `/integrations/hotel-os/access/{hotel_os_code}/api/v1/keys` | Bearer inbox key; issue a room key (ADR-0013) |
+| DELETE | `/integrations/hotel-os/access/{hotel_os_code}/api/v1/keys/{id}` | Bearer inbox key; withdraw it |
+| GET | `/properties/{code}/access-keys` | signed in (scoped) |
 | PUT | `/properties/{code}/rooms/{room}/points/{key}/commissioning` | signed in (scoped); passed/failed, failure → E-67 |
 | GET | `/properties/{code}/commissioning` | signed in (scoped); counts per room |
 | GET | `/integrations/hotel-os/v2/events?property_code=&after=&limit=` | `X-Api-Key` (inbox key); catalogue events, cursor (ADR-0012) |
@@ -128,6 +135,7 @@
 | `components/DeviceRegistry.tsx` | Geräte tab: list, filter, register |
 | `components/RoomTypesTab.tsx` | Raumtypen tab: templates, points, rollout |
 | `components/RoomsTab.tsx`, `components/RoomTile.tsx` | Zimmer tab: twin tiles, alarms, status proposal, simulator (incl. leak) |
+| `components/AccessTab.tsx`, `services/access.ts` | Zutritt tab |
 | `components/CommissioningTab.tsx` | Inbetriebnahme tab: point-to-point test per data point |
 | `services/twin.ts` | Room types, rooms, rollout, simulator calls, Brick download, commissioning |
 | `utils/rooms.ts` | `parseRoomCodes` for "101-120, 201" |

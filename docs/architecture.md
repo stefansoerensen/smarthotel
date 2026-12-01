@@ -156,3 +156,10 @@ The Hotel OS live P&L reads one night per call from `/api/integrations/hotel-os/
   whether the room was used; device health ok ↔ fault and gateways going offline (job round) or
   back online emit `device.status_changed` (E-69). The Hotel OS pulls all catalogue events from
   `/api/integrations/hotel-os/v2/events` with a cursor.
+
+## Access (SB7, ADR-0013)
+
+The Hotel OS decides who may enter and calls the lock API Smart Building serves per Hotel OS
+property; module `access` stores the key and talks to the lock system through `LockSystem`
+(simulator until a vendor is chosen). Holder and PIN are cleared when a key is withdrawn.
+Module order: access → twin, devices, estate, platform; integration may use access.

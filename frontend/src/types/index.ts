@@ -332,3 +332,20 @@ export interface Overview {
   kwh_yesterday: number;
   pending_commands: number;
 }
+
+/** A room key the Hotel OS issued through Smart Building (SB7); no holder, no PIN. */
+export interface AccessKey {
+  id: string;
+  room_code: string;
+  reservation_code: string;
+  valid_from: string;
+  valid_until: string;
+  lock_system: string;
+  status: "active" | "revoked";
+  revoked_at: string | null;
+}
+
+export interface AccessKeyPage {
+  items: AccessKey[];
+  total: number;
+}

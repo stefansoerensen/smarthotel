@@ -616,3 +616,11 @@ async def commissioning_summary(
         failed=sum(c.failed for _, c in per_room),
     )
     return total, per_room
+
+
+async def room_codes_of(session: AsyncSession, room_ids: set) -> dict:
+    """Map room ids to their codes."""
+    if not room_ids:
+        return {}
+    result = await session.execute(select(Room.id, Room.code).where(Room.id.in_(room_ids)))
+    return {row.id: row.code for row in result}

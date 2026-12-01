@@ -62,6 +62,11 @@ dependency direction, enforced by `backend/tests/architecture/test_module_bounda
 platform → (nothing)            users, tenants, events/outbox
 estate   → platform             properties (Häuser)
 devices  → estate, platform     gateways, devices, device catalogue
+twin     → devices, estate, platform
+edge     → twin, devices, estate, platform
+energy   → twin, estate, platform
+access   → twin, devices, estate, platform      room keys (ADR-0013)
+integration → access, energy, edge, twin, devices, estate, platform
 ```
 
 - A module never imports another module's `models` at runtime and never queries its tables; it
