@@ -50,6 +50,7 @@ PROTOCOLS: dict[str, str] = {
     "mqtt": "MQTT",
     "simulator": "Simulator",
     "vendor_api": "Hersteller-API",
+    "chain_edge": "chAIn Edge (Digitalizer, nur Messung)",
 }
 
 

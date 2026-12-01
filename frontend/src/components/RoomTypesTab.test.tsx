@@ -36,7 +36,17 @@ describe("RoomTypesTab", () => {
     await userEvent.type(within(form).getByLabelText("Name"), "Suite");
     expect(within(form).getByLabelText("Code")).toHaveValue("SUITE");
     await userEvent.click(within(form).getByRole("button", { name: "Raumtyp anlegen" }));
-    expect(create).toHaveBeenCalledWith("HAM1", { code: "SUITE", name: "Suite", standard_points: true });
+    expect(create).toHaveBeenCalledWith("HAM1", { code: "SUITE", name: "Suite", preset: "standard" });
+  });
+
+  it("creates a measured-only room type for existing rooms with chAIn Edge", async () => {
+    const create = vi.spyOn(twin, "createRoomType").mockResolvedValue({ ...std, code: "BEST", name: "Bestand" });
+    render(<RoomTypesTab propertyCode="HAM1" catalogue={catalogue} />);
+    const form = await screen.findByRole("form", { name: "Raumtyp anlegen" });
+    await userEvent.type(within(form).getByLabelText("Name"), "Bestand");
+    await userEvent.selectOptions(within(form).getByLabelText("Vorlage"), "chain_edge");
+    await userEvent.click(within(form).getByRole("button", { name: "Raumtyp anlegen" }));
+    expect(create).toHaveBeenCalledWith("HAM1", { code: "BESTAND", name: "Bestand", preset: "chain_edge" });
   });
 
   it("rolls a room type out to a range of rooms and reports the result", async () => {

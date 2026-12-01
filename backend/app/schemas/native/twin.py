@@ -15,6 +15,8 @@ class RoomTypeIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=500)
     standard_points: bool = False
+    # A ready-made point set: "standard" (as standard_points) or "chain_edge" (measured only).
+    preset: Literal["standard", "chain_edge"] | None = None
 
 
 class RoomTypePatch(BaseModel):

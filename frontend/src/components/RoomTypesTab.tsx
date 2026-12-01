@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { listGateways } from "../services/devices";
 import { addPoint, createRoomType, listRoomTypes, removePoint, rollout } from "../services/twin";
-import type { ApiError, Catalogue, Gateway, RoomType } from "../types";
+import type { ApiError, Catalogue, Gateway, RoomType, RoomTypePreset } from "../types";
 import { suggestCode } from "../utils/codes";
 import { parseRoomCodes } from "../utils/rooms";
 import Field, { buttonClass, inputClass } from "./Field";
@@ -73,10 +73,10 @@ export default function RoomTypesTab({ propertyCode, catalogue, onRolledOut }: R
   const [types, setTypes] = useState<RoomType[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [create, setCreate] = useState<{ name: string; code: string | null; standard: boolean }>({
+  const [create, setCreate] = useState<{ name: string; code: string | null; preset: RoomTypePreset | "" }>({
     name: "",
     code: null,
-    standard: true,
+    preset: "standard",
   });
   const [addingTo, setAddingTo] = useState<string | null>(null);
   const [plan, setPlan] = useState({ type: "", rooms: "", floor: "", gateway: "" });
@@ -114,9 +114,9 @@ export default function RoomTypesTab({ propertyCode, catalogue, onRolledOut }: R
       const created = await createRoomType(propertyCode, {
         code: typeCode,
         name: create.name.trim(),
-        standard_points: create.standard,
+        ...(create.preset ? { preset: create.preset } : {}),
       });
-      setCreate({ name: "", code: null, standard: true });
+      setCreate({ name: "", code: null, preset: "standard" });
       setPlan((p) => ({ ...p, type: p.type || created.code }));
       await load();
     }).catch(() => undefined);
@@ -210,10 +210,17 @@ export default function RoomTypesTab({ propertyCode, catalogue, onRolledOut }: R
         <Field label="Code">
           <input className={inputClass} value={typeCode} onChange={(e) => setCreate({ ...create, code: e.target.value || null })} />
         </Field>
-        <label className="flex items-center gap-2 text-xs text-ink/70">
-          <input type="checkbox" checked={create.standard} onChange={(e) => setCreate({ ...create, standard: e.target.checked })} />
-          Standard-Datenpunkte
-        </label>
+        <Field label="Vorlage">
+          <select
+            className={inputClass}
+            value={create.preset}
+            onChange={(e) => setCreate({ ...create, preset: e.target.value as RoomTypePreset | "" })}
+          >
+            <option value="standard">Standard-Datenpunkte</option>
+            <option value="chain_edge">Bestandszimmer mit chAIn Edge (nur Messung)</option>
+            <option value="">leer</option>
+          </select>
+        </Field>
         <button type="submit" className={buttonClass} disabled={!create.name.trim() || !typeCode}>
           Raumtyp anlegen
         </button>

@@ -40,6 +40,21 @@ STANDARD_POINTS: tuple[PointSpec, ...] = (
 )
 
 
+# Existing rooms with a chAIn Edge Digitalizer (Stack 3, hub d40, b63): it measures through the TV
+# coax, it never controls heating, ventilation or light, so the set has no writable point.
+CHAIN_EDGE_POINTS: tuple[PointSpec, ...] = (
+    PointSpec("temperature", "Raumtemperatur", "temperature_sensor", "chain_edge", "°C", False),
+    PointSpec("humidity", "Luftfeuchte", "humidity_sensor", "chain_edge", "%", False),
+    PointSpec("co2", "CO2", "co2_sensor", "chain_edge", "ppm", False),
+    PointSpec("presence", "Präsenz (BLE)", "presence_sensor", "chain_edge", None, False),
+)
+
+PRESETS: dict[str, tuple[PointSpec, ...]] = {
+    "standard": STANDARD_POINTS,
+    "chain_edge": CHAIN_EDGE_POINTS,
+}
+
+
 def check_point(spec: PointSpec) -> None:
     """Validate a point: known kind and protocol, and writable only where the kind allows it."""
     if spec.kind not in catalogue.DEVICE_KINDS:
@@ -114,16 +129,20 @@ async def create_room_type(
     name: str,
     description: str | None = None,
     standard_points: bool = False,
+    preset: str | None = None,
 ) -> RoomType:
-    """Create a room type, optionally filled with the standard points."""
+    """Create a room type, optionally filled with a preset (``standard`` or ``chain_edge``)."""
+    preset = preset or ("standard" if standard_points else None)
+    if preset is not None and preset not in PRESETS:
+        raise DomainError("room_type.unknown_preset", f"Unknown preset '{preset}'")
     code = code.strip().upper()
     if await find_room_type(session, prop, code) is not None:
         raise ConflictError("room_type.code_taken", f"Room type '{code}' exists in {prop.code}")
     room_type = RoomType(property_id=prop.id, code=code, name=name, description=description)
     session.add(room_type)
     await session.flush()
-    if standard_points:
-        for position, spec in enumerate(STANDARD_POINTS):
+    if preset is not None:
+        for position, spec in enumerate(PRESETS[preset]):
             await _add(session, room_type, spec, position)
         await session.flush()
     await events.emit(
@@ -132,7 +151,7 @@ async def create_room_type(
         event_type="created",
         entity_code=_entity(prop, code),
         property_code=prop.code,
-        payload={"name": name, "standard_points": standard_points},
+        payload={"name": name, "preset": preset},
     )
     return room_type
 

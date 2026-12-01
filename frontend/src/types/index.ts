@@ -130,10 +130,13 @@ export interface RoomType {
   points: TemplatePoint[];
 }
 
+export type RoomTypePreset = "standard" | "chain_edge";
+
 export interface RoomTypeInput {
   code: string;
   name: string;
-  standard_points: boolean;
+  standard_points?: boolean;
+  preset?: RoomTypePreset;
 }
 
 export interface PointInput {
