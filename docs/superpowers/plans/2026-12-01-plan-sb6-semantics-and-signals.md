@@ -39,4 +39,6 @@ HT-240, HT-246, IT-201, IT-203 (docs/sbm-requirements-gap.md). Still simulators 
 - [x] Brick download, alarms and status proposal on the room tiles, tab "Inbetriebnahme".
 
 ### Task 6: Verification
-- [ ] Green CI; on Railway the pages answer (read only).
+- [x] Green CI (f032810, run 46632672701); on Railway `/api/health` ok, `/api/properties/{code}/brick`
+  answers 401 without login and `/api/integrations/hotel-os/v2/events` 401 without key, so the SB6
+  release with migrations 0006/0007 is serving. Pages with login: still to be checked by Stefan.

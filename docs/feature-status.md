@@ -1,6 +1,6 @@
 # Feature status
 
-**As of 2026-11-13: SB0–SB5 are built, green in CI and deployed on Railway (e28ce84); the edge
+**As of 2026-12-01: SB0–SB6 are built, green in CI and deployed on Railway (f032810); the edge
 container runs on Railway. Open: the pms-clone side of the coupling (hub b57), the HOTEL_OS_*
 variables (b58), real bus protocols (after b32/a16/b08).**
 
@@ -14,7 +14,7 @@ variables (b58), real bus protocols (after b32/a16/b08).**
 | SB3 — Coupling with the Hotel OS | 5 / 5 | Green in CI, deployed; webhook and inbox endpoint answer 401 without secret. Not linked to pms-clone yet (b57, b58). |
 | SB4 — Energy | 5 / 5 | Green in CI (05cd509), deployed; energy endpoints answer on Railway. |
 | SB5 — Operations | 4 / 5 | Green in CI (e28ce84), deployed; on Railway only health, 401 without login and the bundle checked. |
-| SB6 — Semantics and signals | 5 / 6 | In progress. Tasks 1–4 green in CI; task 5 (frontend) pushed, CI pending; Railway check open. |
+| SB6 — Semantics and signals | 6 / 6 | Green in CI (f032810), deployed; new endpoints answer 401 without login/key on Railway. Signed-in pages not checked by the agent. |
 
 Counts: 56 endpoints · 14 tables · 112 backend tests (+2 migration) · 20 edge tests · 62 frontend tests.
 
@@ -55,11 +55,11 @@ deployed app) · `Unverified` (built, checks passed only outside CI).
 | Bus address import (CSV, ETS export) | Devices + Frontend | Done | SB5·2 | CI green (e28ce84), deployed. |
 | Periodic Hotel OS sync in the API process | Integration | Done | SB5·3 | CI green (e28ce84), deployed. Only acts once HOTEL_OS_* are set. |
 | Overview per property, last commands | Integration + Frontend | Done | SB5·4 | CI green (e28ce84), deployed. |
-| Brick 1.4 model of the twin, kinds leak sensor and shut-off valve | Twin + Frontend | Done | SB6·1 | ADR-0011. CI green (43b4e61). Checked against Brick 1.4 classes and SHACL shapes in tests. |
+| Brick 1.4 model of the twin, kinds leak sensor and shut-off valve | Twin + Frontend | Done | SB6·1 | ADR-0011. CI green (43b4e61), deployed. Checked against Brick 1.4 classes and SHACL shapes in tests. |
 | Room observations: presence, status proposal, humidity/CO₂/leak alarms, leak shuts the valve | Twin | Done | SB6·2 | Events E-15, E-19/E-20 in the outbox; observed on gateway readings, simulator and every job round. |
-| Signals for the Hotel OS: cleaning on departure (E-16), device/gateway status (E-69), v2 event feed | Integration | Done | SB6·3 | ADR-0012, contracts/hotel-os-v2. pms-clone does not read it yet (b57). |
+| Signals for the Hotel OS: cleaning on departure (E-16), device/gateway status (E-69), v2 event feed | Integration | Done | SB6·3 | ADR-0012, contracts/hotel-os-v2. Deployed; answers 401 without key. pms-clone does not read it yet (b57). |
 | Commissioning: point-to-point test per data point, failure → E-67, summary per room | Twin | Done | SB6·4 | HT-246. |
-| Frontend: Brick download, alarms and proposal on tiles, leak simulation, tab Inbetriebnahme | Frontend | In progress | SB6·5 | |
+| Frontend: Brick download, alarms and proposal on tiles, leak simulation, tab Inbetriebnahme | Frontend | Done | SB6·5 | CI green (f032810), deployed; not seen signed in. |
 | Frontend: Mandant anlegen (admin) | Frontend | Done | SB0·6 | CI run 43259030276 green; 6d9d6fa deployed, form shown to the admin there. Not yet submitted. |
 | CI workflow, Dockerfile | Delivery | Done | SB0·7 | Image built and smoke-tested in CI. |
 | Railway deployment | Delivery | Verified | SB0·7 | Commit 39ab656 deployed; `/api/health` reports the database. |
